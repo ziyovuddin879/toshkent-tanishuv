@@ -4,8 +4,6 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>Toshkent Tanishuv</title>
-<script src="https://telegram.org"></script>
-<script src="https://jsdelivr.net"></script>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, sans-serif; }
   body { background: #09090d; color: #fff; height: 100vh; overflow: hidden; display: flex; flex-direction: column; }
@@ -60,7 +58,7 @@
       <div class="field"><label>Tuman</label><select id="district"><option>Chilonzor</option><option>Yunusobod</option><option>Mirobod</option><option>Mirzo Ulug'bek</option><option>Shayxontohur</option><option>Sergeli</option><option>Yakkasaroy</option><option>Olmazor</option></select></div>
       <div class="field"><label>Telegram username (@ belgisiz)</label><input type="text" id="tguser" placeholder="sardor_tash"></div>
       <div class="field"><label>O‘zingiz haqingizda</label><textarea id="bio" rows="2" placeholder="Qiziqishlaringiz..."></textarea></div>
-      <button type="button" class="btn" id="save-btn" onclick="saveProfile()">Boshlash →</button>
+      <button type="button" class="btn" id="sbtn" onclick="saveProfile()">Boshlash →</button>
     </div>
   </div>
 
@@ -86,14 +84,12 @@
   </div>
 
 <script>
-  var SB_URL = 'https://supabase.co';
-  var SB_KEY = 'sb_publishable_Kl_eK9pNMWcSabouKlpncw_NFnKhxRt';
-  var sb = window.supabase ? window.supabase.createClient(SB_URL, SB_KEY) : null;
+  var BASE = 'https://' + 'covthwkeehgxxtgrbiln' + '.supabase.co/rest/v1';
+  var KEY = 'sb_publishable_Kl_eK9pNMWcSabouKlpncw_NFnKhxRt';
+  var HDR = { 'apikey': KEY, 'Authorization': 'Bearer ' + KEY, 'Content-Type': 'application/json', 'Prefer': 'resolution=merge-duplicates' };
 
-  var tg = window.Telegram && window.Telegram.WebApp;
-  if (tg) { tg.ready(); tg.expand(); }
-  var tgId = (tg && tg.initDataUnsafe && tg.initDataUnsafe.user && tg.initDataUnsafe.user.id) || Number(localStorage.getItem('td_id')) || Math.floor(Math.random() * 900000000 + 100000000);
-  localStorage.setItem('td_id', tgId);
+  var uid = Number(localStorage.getItem('td_id')) || Math.floor(Math.random() * 900000000 + 100000000);
+  localStorage.setItem('td_id', uid);
 
   var grads = ["linear-gradient(135deg,#ff2e63,#6b21a8)", "linear-gradient(135deg,#db2777,#f59e0b)", "linear-gradient(135deg,#2563eb,#06b6d4)", "linear-gradient(135deg,#059669,#3b82f6)"];
   var demo = [
@@ -109,10 +105,10 @@
   async function saveProfile() {
     var n = document.getElementById('name').value.trim();
     if (!n) { alert('Ismingizni kiriting!'); return; }
-    document.getElementById('save-btn').innerText = 'Saqlanmoqda...';
-    me = { id: tgId, name: n, age: Number(document.getElementById('age').value), gender: document.getElementById('gender').value, district: document.getElementById('district').value, tg_user: document.getElementById('tguser').value.replace('@','').trim(), bio: document.getElementById('bio').value.trim(), bg: grads[Math.floor(Math.random()*grads.length)] };
+    document.getElementById('sbtn').innerText = 'Saqlanmoqda...';
+    me = { id: uid, name: n, age: Number(document.getElementById('age').value), gender: document.getElementById('gender').value, district: document.getElementById('district').value, tg_user: document.getElementById('tguser').value.replace('@','').trim(), bio: document.getElementById('bio').value.trim(), bg: grads[Math.floor(Math.random()*grads.length)] };
     localStorage.setItem('td_me', JSON.stringify(me));
-    if (sb) { await sb.from('profiles').upsert(me); }
+    try { await fetch(BASE + '/profiles', { method: 'POST', headers: HDR, body: JSON.stringify(me) }); } catch(e) {}
     start();
   }
 
@@ -121,10 +117,10 @@
     document.getElementById('reg').classList.remove('active');
     document.getElementById('main').classList.add('active');
     var real = [];
-    if (sb) {
-      var res = await sb.from('profiles').select('*').neq('id', me.id);
-      if (res && res.data) real = res.data;
-    }
+    try {
+      var r = await fetch(BASE + '/profiles?id=neq.' + me.id, { headers: HDR });
+      if (r.ok) real = await r.json();
+    } catch(e) {}
     var all = real.concat(demo);
     list = all.filter(function(x) { return x.gender !== me.gender; });
     if (list.length === 0) list = all;
@@ -143,7 +139,7 @@
     var u = list[idx], c = document.getElementById('tc');
     if (c) { c.style.transform = t==='no'?'translateX(-120%) rotate(-12deg)':'translateX(120%) rotate(14deg)'; c.style.opacity='0'; }
     if (t !== 'no') {
-      if (sb) { await sb.from('likes').insert({ from_id: me.id, to_id: u.id }); }
+      try { await fetch(BASE + '/likes', { method: 'POST', headers: HDR, body: JSON.stringify({ from_id: me.id, to_id: u.id }) }); } catch(e) {}
       var m = JSON.parse(localStorage.getItem('td_m') || '[]');
       if (!m.some(function(x){return x.id===u.id;})) { m.push(u); localStorage.setItem('td_m', JSON.stringify(m)); }
       document.getElementById('m-txt').innerText = 'Siz va ' + u.name + ' mos keldingiz!';
