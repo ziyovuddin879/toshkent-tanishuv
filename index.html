@@ -4,6 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>Toshkent Tanishuv</title>
+<script src="https://telegram.org"></script>
+<script src="https://jsdelivr.net"></script>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, sans-serif; }
   body { background: #09090d; color: #fff; height: 100vh; overflow: hidden; display: flex; flex-direction: column; }
@@ -58,7 +60,7 @@
       <div class="field"><label>Tuman</label><select id="district"><option>Chilonzor</option><option>Yunusobod</option><option>Mirobod</option><option>Mirzo Ulug'bek</option><option>Shayxontohur</option><option>Sergeli</option><option>Yakkasaroy</option><option>Olmazor</option></select></div>
       <div class="field"><label>Telegram username (@ belgisiz)</label><input type="text" id="tguser" placeholder="sardor_tash"></div>
       <div class="field"><label>O‘zingiz haqingizda</label><textarea id="bio" rows="2" placeholder="Qiziqishlaringiz..."></textarea></div>
-      <button type="button" class="btn" onclick="saveProfile()">Boshlash →</button>
+      <button type="button" class="btn" id="save-btn" onclick="saveProfile()">Boshlash →</button>
     </div>
   </div>
 
@@ -84,29 +86,48 @@
   </div>
 
 <script>
+  var SB_URL = 'https://supabase.co';
+  var SB_KEY = 'sb_publishable_Kl_eK9pNMWcSabouKlpncw_NFnKhxRt';
+  var sb = window.supabase ? window.supabase.createClient(SB_URL, SB_KEY) : null;
+
+  var tg = window.Telegram && window.Telegram.WebApp;
+  if (tg) { tg.ready(); tg.expand(); }
+  var tgId = (tg && tg.initDataUnsafe && tg.initDataUnsafe.user && tg.initDataUnsafe.user.id) || Number(localStorage.getItem('td_id')) || Math.floor(Math.random() * 900000000 + 100000000);
+  localStorage.setItem('td_id', tgId);
+
+  var grads = ["linear-gradient(135deg,#ff2e63,#6b21a8)", "linear-gradient(135deg,#db2777,#f59e0b)", "linear-gradient(135deg,#2563eb,#06b6d4)", "linear-gradient(135deg,#059669,#3b82f6)"];
   var demo = [
-    { id: 1, name: "Madina", age: 22, gender: "female", district: "Yunusobod", user: "madina_tash", bio: "Kofe va kechki sayrlarni yaxshi ko'raman ✨", bg: "linear-gradient(135deg,#ff2e63,#6b21a8)" },
-    { id: 2, name: "Nilufar", age: 24, gender: "female", district: "Mirobod", user: "nilu_design", bio: "Grafik dizaynerman 🎨", bg: "linear-gradient(135deg,#db2777,#f59e0b)" },
-    { id: 3, name: "Jasur", age: 26, gender: "male", district: "Chilonzor", user: "jasur_dev", bio: "IT va sport bilan shug'ullanaman 🚀", bg: "linear-gradient(135deg,#2563eb,#06b6d4)" },
-    { id: 4, name: "Aziza", age: 21, gender: "female", district: "Mirzo Ulug'bek", user: "aziza_uz", bio: "Kitob o'qish va sayohat 📚", bg: "linear-gradient(135deg,#059669,#3b82f6)" }
+    { id: 1, name: "Madina", age: 22, gender: "female", district: "Yunusobod", tg_user: "madina_tash", bio: "Kofe va kechki sayrlarni yaxshi ko'raman ✨", bg: grads[0] },
+    { id: 2, name: "Nilufar", age: 24, gender: "female", district: "Mirobod", tg_user: "nilu_design", bio: "Grafik dizaynerman 🎨", bg: grads[1] },
+    { id: 3, name: "Jasur", age: 26, gender: "male", district: "Chilonzor", tg_user: "jasur_dev", bio: "IT va sport bilan shug'ullanaman 🚀", bg: grads[2] },
+    { id: 4, name: "Aziza", age: 21, gender: "female", district: "Mirzo Ulug'bek", tg_user: "aziza_uz", bio: "Kitob o'qish va sayohat 📚", bg: grads[3] }
   ];
+
   var me = JSON.parse(localStorage.getItem('td_me') || 'null');
   var list = [], idx = 0;
 
-  function saveProfile() {
+  async function saveProfile() {
     var n = document.getElementById('name').value.trim();
     if (!n) { alert('Ismingizni kiriting!'); return; }
-    me = { name: n, age: document.getElementById('age').value, gender: document.getElementById('gender').value, district: document.getElementById('district').value, user: document.getElementById('tguser').value.replace('@','').trim(), bio: document.getElementById('bio').value.trim() };
+    document.getElementById('save-btn').innerText = 'Saqlanmoqda...';
+    me = { id: tgId, name: n, age: Number(document.getElementById('age').value), gender: document.getElementById('gender').value, district: document.getElementById('district').value, tg_user: document.getElementById('tguser').value.replace('@','').trim(), bio: document.getElementById('bio').value.trim(), bg: grads[Math.floor(Math.random()*grads.length)] };
     localStorage.setItem('td_me', JSON.stringify(me));
+    if (sb) { await sb.from('profiles').upsert(me); }
     start();
   }
 
-  function start() {
+  async function start() {
     if (!me) return;
     document.getElementById('reg').classList.remove('active');
     document.getElementById('main').classList.add('active');
-    list = demo.filter(function(x) { return x.gender !== me.gender; });
-    if (list.length === 0) list = demo;
+    var real = [];
+    if (sb) {
+      var res = await sb.from('profiles').select('*').neq('id', me.id);
+      if (res && res.data) real = res.data;
+    }
+    var all = real.concat(demo);
+    list = all.filter(function(x) { return x.gender !== me.gender; });
+    if (list.length === 0) list = all;
     idx = 0; drawCard(); drawProfile(); drawMatches();
   }
 
@@ -114,30 +135,29 @@
     var s = document.getElementById('stack');
     if (idx >= list.length) { s.innerHTML = '<div style="height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;"><h3>Barcha anketalarni ko‘rdingiz 🎉</h3><button class="btn" style="max-width:200px;margin-top:14px;" onclick="idx=0;drawCard()">Qaytadan ko‘rish</button></div>'; return; }
     var u = list[idx];
-    s.innerHTML = '<div class="card" id="tc" style="background:'+u.bg+'"><div class="big-letter">'+u.name[0]+'</div><div class="info"><h2>'+u.name+', '+u.age+'</h2><div class="tag">📍 '+u.district+'</div><p>'+u.bio+'</p></div></div>';
+    s.innerHTML = '<div class="card" id="tc" style="background:'+(u.bg||grads[0])+'"><div class="big-letter">'+u.name[0]+'</div><div class="info"><h2>'+u.name+', '+u.age+'</h2><div class="tag">📍 '+u.district+'</div><p>'+(u.bio||'')+'</p></div></div>';
   }
 
-  function swipe(t) {
+  async function swipe(t) {
     if (idx >= list.length) return;
     var u = list[idx], c = document.getElementById('tc');
-    if (c) { c.style.transform = t==='no'?'translateX(-120%) rotate(-12deg)':'translateX(120%) rotate(12deg)'; c.style.opacity='0'; }
-    setTimeout(function() {
-      if (t !== 'no') {
-        var m = JSON.parse(localStorage.getItem('td_m') || '[]');
-        if (!m.some(function(x){return x.id===u.id;})) { m.push(u); localStorage.setItem('td_m', JSON.stringify(m)); }
-        document.getElementById('m-txt').innerText = 'Siz va ' + u.name + ' mos keldingiz!';
-        document.getElementById('m-link').href = u.user ? 'tg://resolve?domain=' + u.user : '#';
-        document.getElementById('modal').classList.add('active');
-        drawMatches();
-      }
-      idx++; drawCard();
-    }, 250);
+    if (c) { c.style.transform = t==='no'?'translateX(-120%) rotate(-12deg)':'translateX(120%) rotate(14deg)'; c.style.opacity='0'; }
+    if (t !== 'no') {
+      if (sb) { await sb.from('likes').insert({ from_id: me.id, to_id: u.id }); }
+      var m = JSON.parse(localStorage.getItem('td_m') || '[]');
+      if (!m.some(function(x){return x.id===u.id;})) { m.push(u); localStorage.setItem('td_m', JSON.stringify(m)); }
+      document.getElementById('m-txt').innerText = 'Siz va ' + u.name + ' mos keldingiz!';
+      document.getElementById('m-link').href = u.tg_user ? 'tg://resolve?domain=' + u.tg_user : '#';
+      document.getElementById('modal').classList.add('active');
+      drawMatches();
+    }
+    setTimeout(function() { idx++; drawCard(); }, 250);
   }
 
   function drawMatches() {
     var m = JSON.parse(localStorage.getItem('td_m') || '[]'), b = document.getElementById('m-list');
     if (!m.length) { b.innerHTML = '<p style="color:#9ca3af;">Hozircha mosliklar yo‘q</p>'; return; }
-    b.innerHTML = m.map(function(u){ return '<div class="m-card"><div class="circle" style="background:'+u.bg+'">'+u.name[0]+'</div><h4>'+u.name+', '+u.age+'</h4><div style="font-size:12px;color:#9ca3af;">'+u.district+'</div><a class="m-btn" href="'+(u.user?'tg://resolve?domain='+u.user:'#')+'">Yozish</a></div>'; }).join('');
+    b.innerHTML = m.map(function(u){ return '<div class="m-card"><div class="circle" style="background:'+(u.bg||grads[0])+'">'+u.name[0]+'</div><h4>'+u.name+', '+u.age+'</h4><div style="font-size:12px;color:#9ca3af;">'+u.district+'</div><a class="m-btn" href="'+(u.tg_user?'tg://resolve?domain='+u.tg_user:'#')+'">Yozish</a></div>'; }).join('');
   }
 
   function drawProfile() {
