@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Toshkent Tanishuv</title>
+    <script src="https://telegram.org"></script>
+    <script src="https://jsdelivr.net"></script>
+    <link rel="stylesheet" href="https://cloudflare.com">
+    <link href="https://googleapis.com" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <div id="loader" class="screen active">
+        <div class="pulse-logo">
+            <i class="fa-solid fa-fire-flame-curved"></i>
+        </div>
+        <h2>Toshkent Tanishuv</h2>
+        <p>Yaqin atrofdagi insonlar qidirilmoqda...</p>
+    </div>
+
+    <div id="register-screen" class="screen">
+        <div class="reg-header">
+            <div class="logo-badge"><i class="fa-solid fa-heart"></i></div>
+            <h1>Anketa yaratish</h1>
+            <p>O‘zingiz haqingizda ma’lumot kiriting</p>
+        </div>
+
+        <form id="reg-form" class="glass-card">
+            <div class="input-group">
+                <label>Ismingiz</label>
+                <input type="text" id="reg-name" placeholder="Masalan: Sardor" required>
+            </div>
+
+            <div class="row-inputs">
+                <div class="input-group">
+                    <label>Yoshingiz</label>
+                    <input type="number" id="reg-age" min="18" max="65" placeholder="24" required>
+                </div>
+                <div class="input-group">
+                    <label>Jinsingiz</label>
+                    <select id="reg-gender" required>
+                        <option value="male">Yigit</option>
+                        <option value="female">Qiz</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="input-group">
+                <label>Tuman (Toshkent)</label>
+                <select id="reg-district" required>
+                    <option value="Chilonzor">Chilonzor</option>
+                    <option value="Yunusobod">Yunusobod</option>
+                    <option value="Mirobod">Mirobod</option>
+                    <option value="Mirzo Ulug'bek">Mirzo Ulug'bek</option>
+                    <option value="Shayxontohur">Shayxontohur</option>
+                    <option value="Sergeli">Sergeli</option>
+                    <option value="Yakkasaroy">Yakkasaroy</option>
+                    <option value="Olmazor">Olmazor</option>
+                    <option value="Uchtepa">Uchtepa</option>
+                    <option value="Yashnobod">Yashnobod</option>
+                    <option value="Bektemir">Bektemir</option>
+                    <option value="Yangihayot">Yangihayot</option>
+                </select>
+            </div>
+
+            <div class="input-group">
+                <label>Rasm havolasi (ixtiyoriy)</label>
+                <input type="url" id="reg-photo" placeholder="https://...">
+            </div>
+
+            <div class="input-group">
+                <label>O‘zingiz haqingizda qisqacha</label>
+                <textarea id="reg-bio" rows="2" placeholder="Qiziqishlaringiz, maqsadingiz..."></textarea>
+            </div>
+
+            <button type="submit" class="btn-primary">
+                <span>Boshlash</span>
+                <i class="fa-solid fa-arrow-right"></i>
+            </button>
+        </form>
+    </div>
+
+    <div id="main-screen" class="screen">
+        <header class="top-bar">
+            <div class="brand">
+                <i class="fa-solid fa-fire-flame-curved"></i>
+                <span>TashDate</span>
+            </div>
+            <div class="location-pill">
+                <i class="fa-solid fa-location-dot"></i>
+                <span>Toshkent</span>
+            </div>
+        </header>
+
+        <div id="tab-discover" class="tab-content active">
+            <div class="card-stack" id="card-stack">
+                </div>
+
+            <div class="action-buttons">
+                <button class="act-btn dislike" id="btn-dislike"><i class="fa-solid fa-xmark"></i></button>
+                <button class="act-btn superlike" id="btn-super"><i class="fa-solid fa-star"></i></button>
+                <button class="act-btn like" id="btn-like"><i class="fa-solid fa-heart"></i></button>
+            </div>
+        </div>
+
+        <div id="tab-matches" class="tab-content">
+            <h2 class="tab-title">Mosliklar (Matches)</h2>
+            <div id="matches-list" class="matches-grid">
+                <p class="empty-msg">Hozircha o‘zaro yoqtirishlar yo‘q</p>
+            </div>
+        </div>
+
+        <div id="tab-profile" class="tab-content">
+            <h2 class="tab-title">Mening profilim</h2>
+            <div id="my-profile-card" class="glass-card profile-view"></div>
+        </div>
+
+        <nav class="bottom-nav">
+            <button class="nav-item active" data-tab="tab-discover">
+                <i class="fa-solid fa-layer-group"></i>
+                <span>Tanishuv</span>
+            </button>
+            <button class="nav-item" data-tab="tab-matches">
+                <i class="fa-solid fa-comment-dots"></i>
+                <span>Mosliklar</span>
+            </button>
+            <button class="nav-item" data-tab="tab-profile">
+                <i class="fa-solid fa-user"></i>
+                <span>Profil</span>
+            </button>
+        </nav>
+    </div>
+
+    <div id="match-modal" class="modal">
+        <div class="modal-content">
+            <h1>It's a Match! 🔥</h1>
+            <p id="match-text">Siz va yana bir inson bir-biringizni yoqtirdingiz!</p>
+            <div class="match-avatars">
+                <img id="match-my-img" src="" alt="Me">
+                <img id="match-other-img" src="" alt="Match">
+            </div>
+            <a id="match-tg-link" href="#" target="_blank" class="btn-primary">
+                <i class="fa-brands fa-telegram"></i> Telegramda yozish
+            </a>
+            <button id="close-match" class="btn-ghost">Davom etish</button>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
