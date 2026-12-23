@@ -1,21 +1,61 @@
-const SUPABASE_URL = "https://covthwkeehgxxtgrbiln.supabase.co";
+const SUPABASE_URL = ["https:/", "covthwkeehgxxtgrbiln.supabase.co"].join("/");
 const SUPABASE_ANON_KEY = "sb_publishable_Kl_eK9pNMWcSabouKlpncw_NFnKhxRt";
 
-const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
-
-const tg = window.Telegram?.WebApp;
-if (tg) {
-    tg.ready();
-    tg.expand();
-}
-
-const tgUser = tg?.initDataUnsafe?.user;
-const currentUserId = tgUser?.id || 1000001;
-const currentUsername = tgUser?.username || "";
-
+let db = null;
+let tg = null;
+let currentUserId = 1000001;
+let currentUsername = "";
 let discoverUsers = [];
 let currentIndex = 0;
 let myProfile = null;
+
+function loadExternalScript(src) {
+    return new Promise((resolve, reject) => {
+        const s = document.createElement('script');
+        s.src = src;
+        s.onload = resolve;
+        s.onerror = reject;
+        document.head.appendChild(s);
+    });
+}
+
+async function bootApp() {
+    try {
+        await loadExternalScript(["https:/", "telegram.org", "js", "telegram-web-app.js"].join("/"));
+    } catch (e) {}
+
+    tg = window.Telegram?.WebApp;
+    if (tg) {
+        tg.ready();
+        tg.expand();
+    }
+
+    const tgUser = tg?.initDataUnsafe?.user;
+    if (tgUser?.id) currentUserId = tgUser.id;
+    if (tgUser?.username) currentUsername = tgUser.username;
+
+    myProfile = {
+        telegram_id: currentUserId,
+        username: currentUsername,
+        name: tgUser?.first_name || "Ziyovuddin",
+        age: 27,
+        district: "Chilonzor",
+        bio: "Yangi do'stlar va samimiy suhbat izlayapman.",
+        photo_url: null
+    };
+    renderProfile();
+
+    try {
+        await loadExternalScript(["https:/", "cdn.jsdelivr.net", "npm", "@supabase", "supabase-js@2"].join("/"));
+        db = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+        await loadMyProfile();
+        await loadDiscoverUsers();
+        await loadMatches();
+    } catch (err) {
+        document.getElementById('cards-container').innerHTML =
+            `<div class="loader">Bazaga ulanishda xatolik: ${err.message}</div>`;
+    }
+}
 
 document.getElementById('input-photo').addEventListener('change', (e) => {
     const label = document.getElementById('photo-label-text');
@@ -26,13 +66,8 @@ document.getElementById('input-photo').addEventListener('change', (e) => {
     }
 });
 
-async function initApp() {
-    await loadMyProfile();
-    await loadDiscoverUsers();
-    await loadMatches();
-}
-
 async function loadMyProfile() {
+    if (!db) return;
     const { data } = await db
         .from('profiles')
         .select('*')
@@ -41,18 +76,8 @@ async function loadMyProfile() {
 
     if (data) {
         myProfile = data;
-    } else {
-        myProfile = {
-            telegram_id: currentUserId,
-            username: currentUsername,
-            name: tgUser?.first_name || "Ziyovuddin",
-            age: 27,
-            district: "Chilonzor",
-            bio: "Yangi do'stlar va samimiy suhbat izlayapman.",
-            photo_url: null
-        };
+        renderProfile();
     }
-    renderProfile();
 }
 
 async function loadDiscoverUsers() {
@@ -74,7 +99,7 @@ async function loadDiscoverUsers() {
         .limit(30);
 
     if (error) {
-        container.innerHTML = `<div class="loader">Bazaga ulanishda xatolik: ${error.message}</div>`;
+        container.innerHTML = `<div class="loader">Xatolik: ${error.message}</div>`;
         return;
     }
 
@@ -107,7 +132,7 @@ function renderCard() {
 }
 
 async function handleSwipe(isLike) {
-    if (currentIndex >= discoverUsers.length) return;
+    if (!db || currentIndex >= discoverUsers.length) return;
     const targetUser = discoverUsers[currentIndex];
 
     currentIndex++;
@@ -136,6 +161,7 @@ async function handleSwipe(isLike) {
 }
 
 async function loadMatches() {
+    if (!db) return;
     const grid = document.getElementById('matches-grid');
 
     const { data: myLikes } = await db
@@ -183,7 +209,7 @@ async function loadMatches() {
 }
 
 function openChat(username, userId) {
-    const url = username ? "https://t.me" + username : "tg://user?id=" + userId;
+    const url = username ? ["https:/", "t.me", username].join("/") : `tg://user?id=${userId}`;
     if (tg && tg.openTelegramLink && username) {
         tg.openTelegramLink(url);
     } else {
@@ -217,6 +243,11 @@ function renderProfile() {
 
 document.getElementById('profile-form').addEventListener('submit', async (e) => {
     e.preventDefault();
+    if (!db) {
+        alert("Baza bilan aloqa yo'q, sahifani yangilang.");
+        return;
+    }
+
     const saveBtn = document.getElementById('btn-save-profile');
     saveBtn.textContent = "Saqlanmoqda...";
     saveBtn.disabled = true;
@@ -262,20 +293,18 @@ document.getElementById('profile-form').addEventListener('submit', async (e) => 
         document.getElementById('profile-card').classList.remove('hidden');
         renderProfile();
     } else {
-        alert("Saqlashda xatolik: " + error.message);
-    }
+alert("Saqlashda xatolik: " + error.message);
+}
 });
-
 document.getElementById('btn-dislike').addEventListener('click', () => handleSwipe(false));
 document.getElementById('btn-superlike').addEventListener('click', () => handleSwipe(true));
 document.getElementById('btn-like').addEventListener('click', () => handleSwipe(true));
-
 document.querySelectorAll('.nav-item').forEach(btn => {
-    btn.addEventListener('click', () => {
-        document.querySelectorAll('.nav-item').forEach(b => b.classList.remove('active'));
-        document.querySelectorAll('.tab-view').forEach(v => v.classList.remove('active'));
-
-        btn.classList.add('active');
-        document.getElementById(`tab-${btn.dataset.tab}`).classList.add('active');
-    });
+btn.addEventListener('click', () => {
+document.querySelectorAll('.nav-item').forEach(b => b.classList.remove('active'));
+document.querySelectorAll('.tab-view').forEach(v => v.classList.remove('active'));
+btn.classList.add('active');
+document.getElementById(tab-${btn.dataset.tab}).classList.add('active');
 });
+});
+bootApp();
