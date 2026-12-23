@@ -17,15 +17,18 @@
   .field label { display: block; font-size: 12px; color: #9ca3af; margin-bottom: 5px; }
   .row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
   input, select, textarea { width: 100%; background: #0e0e14; border: 1px solid rgba(255,255,255,0.12); border-radius: 12px; padding: 12px; color: #fff; font-size: 15px; }
+  .upload-box { border: 1.5px dashed rgba(255,255,255,0.2); border-radius: 14px; padding: 12px; text-align: center; cursor: pointer; background: #0e0e14; }
+  .prev-img { width: 70px; height: 70px; border-radius: 50%; object-fit: cover; margin: 0 auto 6px; display: none; border: 2px solid #ff2e63; }
   .btn { width: 100%; background: linear-gradient(135deg, #ff2e63, #ff758c); border: none; border-radius: 14px; padding: 15px; color: #fff; font-size: 16px; font-weight: 700; cursor: pointer; margin-top: 6px; }
   #main { padding-bottom: 76px; }
   .tab { display: none; flex: 1; flex-direction: column; }
   .tab.active { display: flex; }
   .stack { position: relative; flex: 1; margin-bottom: 14px; }
-  .card { position: absolute; inset: 0; border-radius: 24px; overflow: hidden; display: flex; flex-direction: column; justify-content: flex-end; transition: 0.3s; }
+  .card { position: absolute; inset: 0; border-radius: 24px; overflow: hidden; display: flex; flex-direction: column; justify-content: flex-end; transition: 0.3s; background: #14141c; }
+  .card img.c-photo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
   .big-letter { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 110px; font-weight: 800; color: rgba(255,255,255,0.22); }
-  .info { position: relative; z-index: 2; padding: 22px; background: linear-gradient(to top, rgba(0,0,0,0.95), transparent); }
-  .tag { display: inline-block; background: rgba(255,255,255,0.18); padding: 4px 10px; border-radius: 10px; font-size: 12px; margin: 6px 0; }
+  .info { position: relative; z-index: 2; padding: 22px; background: linear-gradient(to top, rgba(0,0,0,0.96) 15%, rgba(0,0,0,0.5) 65%, transparent); }
+  .tag { display: inline-block; background: rgba(255,255,255,0.18); backdrop-filter: blur(6px); padding: 4px 10px; border-radius: 10px; font-size: 12px; margin: 6px 0; }
   .actions { display: flex; justify-content: center; gap: 22px; align-items: center; }
   .act { border-radius: 50%; border: 1px solid rgba(255,255,255,0.15); background: #14141c; color: #fff; font-size: 24px; cursor: pointer; }
   .no { width: 60px; height: 60px; color: #ff4b4b; }
@@ -33,7 +36,8 @@
   .yes { width: 64px; height: 64px; background: #ff2e63; border: none; font-size: 26px; }
   .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
   .m-card { background: #14141c; border-radius: 18px; padding: 14px; text-align: center; }
-  .circle { width: 64px; height: 64px; border-radius: 50%; margin: 0 auto 8px; display: flex; align-items: center; justify-content: center; font-size: 24px; font-weight: 800; }
+  .circle { width: 64px; height: 64px; border-radius: 50%; margin: 0 auto 8px; display: flex; align-items: center; justify-content: center; font-size: 24px; font-weight: 800; overflow: hidden; }
+  .circle img { width: 100%; height: 100%; object-fit: cover; }
   .m-btn { display: inline-block; margin-top: 8px; padding: 6px 14px; background: #ff2e63; color: #fff; border-radius: 10px; font-size: 12px; text-decoration: none; font-weight: 700; }
   .nav { position: fixed; bottom: 0; left: 0; right: 0; height: 64px; background: #121218; border-top: 1px solid rgba(255,255,255,0.1); display: flex; justify-content: space-around; align-items: center; }
   .nav button { background: none; border: none; color: #9ca3af; font-size: 12px; display: flex; flex-direction: column; align-items: center; gap: 2px; cursor: pointer; }
@@ -50,6 +54,14 @@
       <p style="color:#9ca3af;font-size:13px;">Anketangizni yarating</p>
     </div>
     <div class="box">
+      <div class="field">
+        <label>Rasmingiz (galereyadan tanlang)</label>
+        <div class="upload-box" onclick="document.getElementById('finp').click()">
+          <img id="pimg" class="prev-img">
+          <div id="utxt" style="font-size:13px;color:#d1d5db;">📸 Rasm tanlash</div>
+          <input type="file" id="finp" accept="image/*" style="display:none;" onchange="pickPhoto(this)">
+        </div>
+      </div>
       <div class="field"><label>Ismingiz</label><input type="text" id="name" placeholder="Sardor"></div>
       <div class="row">
         <div class="field"><label>Yoshingiz</label><input type="number" id="age" value="24"></div>
@@ -93,20 +105,40 @@
 
   var grads = ["linear-gradient(135deg,#ff2e63,#6b21a8)", "linear-gradient(135deg,#db2777,#f59e0b)", "linear-gradient(135deg,#2563eb,#06b6d4)", "linear-gradient(135deg,#059669,#3b82f6)"];
   var demo = [
-    { id: 1, name: "Madina", age: 22, gender: "female", district: "Yunusobod", tg_user: "madina_tash", bio: "Kofe va kechki sayrlarni yaxshi ko'raman ✨", bg: grads[0] },
-    { id: 2, name: "Nilufar", age: 24, gender: "female", district: "Mirobod", tg_user: "nilu_design", bio: "Grafik dizaynerman 🎨", bg: grads[1] },
-    { id: 3, name: "Jasur", age: 26, gender: "male", district: "Chilonzor", tg_user: "jasur_dev", bio: "IT va sport bilan shug'ullanaman 🚀", bg: grads[2] },
-    { id: 4, name: "Aziza", age: 21, gender: "female", district: "Mirzo Ulug'bek", tg_user: "aziza_uz", bio: "Kitob o'qish va sayohat 📚", bg: grads[3] }
+    { id: 1, name: "Madina", age: 22, gender: "female", district: "Yunusobod", tg_user: "madina_tash", bio: "Kofe va kechki sayrlarni yaxshi ko'raman ✨", bg: grads[0], isDemo: true },
+    { id: 2, name: "Nilufar", age: 24, gender: "female", district: "Mirobod", tg_user: "nilu_design", bio: "Grafik dizaynerman 🎨", bg: grads[1], isDemo: true },
+    { id: 3, name: "Jasur", age: 26, gender: "male", district: "Chilonzor", tg_user: "jasur_dev", bio: "IT va sport bilan shug'ullanaman 🚀", bg: grads[2], isDemo: true },
+    { id: 4, name: "Aziza", age: 21, gender: "female", district: "Mirzo Ulug'bek", tg_user: "aziza_uz", bio: "Kitob o'qish va sayohat 📚", bg: grads[3], isDemo: true }
   ];
 
   var me = JSON.parse(localStorage.getItem('td_me') || 'null');
+  var photoData = '';
   var list = [], idx = 0;
+
+  function pickPhoto(inp) {
+    if (!inp.files || !inp.files[0]) return;
+    var r = new FileReader();
+    r.onload = function(e) {
+      var img = new Image();
+      img.onload = function() {
+        var c = document.createElement('canvas'), max = 420, w = img.width, h = img.height;
+        if (w > h) { if (w > max) { h *= max / w; w = max; } } else { if (h > max) { w *= max / h; h = max; } }
+        c.width = w; c.height = h;
+        c.getContext('2d').drawImage(img, 0, 0, w, h);
+        photoData = c.toDataURL('image/jpeg', 0.72);
+        var p = document.getElementById('pimg'); p.src = photoData; p.style.display = 'block';
+        document.getElementById('utxt').innerText = '✅ Rasm tanlandi';
+      };
+      img.src = e.target.result;
+    };
+    r.readAsDataURL(inp.files[0]);
+  }
 
   async function saveProfile() {
     var n = document.getElementById('name').value.trim();
     if (!n) { alert('Ismingizni kiriting!'); return; }
     document.getElementById('sbtn').innerText = 'Saqlanmoqda...';
-    me = { id: uid, name: n, age: Number(document.getElementById('age').value), gender: document.getElementById('gender').value, district: document.getElementById('district').value, tg_user: document.getElementById('tguser').value.replace('@','').trim(), bio: document.getElementById('bio').value.trim(), bg: grads[Math.floor(Math.random()*grads.length)] };
+    me = { id: uid, name: n, age: Number(document.getElementById('age').value), gender: document.getElementById('gender').value, district: document.getElementById('district').value, tg_user: document.getElementById('tguser').value.replace('@','').trim(), bio: document.getElementById('bio').value.trim(), bg: grads[Math.floor(Math.random()*grads.length)], photo: photoData };
     localStorage.setItem('td_me', JSON.stringify(me));
     try { await fetch(BASE + '/profiles', { method: 'POST', headers: HDR, body: JSON.stringify(me) }); } catch(e) {}
     start();
@@ -131,7 +163,8 @@
     var s = document.getElementById('stack');
     if (idx >= list.length) { s.innerHTML = '<div style="height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;"><h3>Barcha anketalarni ko‘rdingiz 🎉</h3><button class="btn" style="max-width:200px;margin-top:14px;" onclick="idx=0;drawCard()">Qaytadan ko‘rish</button></div>'; return; }
     var u = list[idx];
-    s.innerHTML = '<div class="card" id="tc" style="background:'+(u.bg||grads[0])+'"><div class="big-letter">'+u.name[0]+'</div><div class="info"><h2>'+u.name+', '+u.age+'</h2><div class="tag">📍 '+u.district+'</div><p>'+(u.bio||'')+'</p></div></div>';
+    var media = u.photo ? '<img class="c-photo" src="'+u.photo+'">' : '<div class="big-letter">'+u.name[0]+'</div>';
+    s.innerHTML = '<div class="card" id="tc" style="background:'+(u.bg||grads[0])+'">'+media+'<div class="info"><h2>'+u.name+', '+u.age+'</h2><div class="tag">📍 '+u.district+'</div><p>'+(u.bio||'')+'</p></div></div>';
   }
 
   async function swipe(t) {
@@ -139,13 +172,22 @@
     var u = list[idx], c = document.getElementById('tc');
     if (c) { c.style.transform = t==='no'?'translateX(-120%) rotate(-12deg)':'translateX(120%) rotate(14deg)'; c.style.opacity='0'; }
     if (t !== 'no') {
-      try { await fetch(BASE + '/likes', { method: 'POST', headers: HDR, body: JSON.stringify({ from_id: me.id, to_id: u.id }) }); } catch(e) {}
-      var m = JSON.parse(localStorage.getItem('td_m') || '[]');
-      if (!m.some(function(x){return x.id===u.id;})) { m.push(u); localStorage.setItem('td_m', JSON.stringify(m)); }
-      document.getElementById('m-txt').innerText = 'Siz va ' + u.name + ' mos keldingiz!';
-      document.getElementById('m-link').href = u.tg_user ? 'tg://resolve?domain=' + u.tg_user : '#';
-      document.getElementById('modal').classList.add('active');
-      drawMatches();
+      var isMatch = !!u.isDemo;
+      try {
+        await fetch(BASE + '/likes', { method: 'POST', headers: HDR, body: JSON.stringify({ from_id: me.id, to_id: u.id }) });
+        if (!u.isDemo) {
+          var chk = await fetch(BASE + '/likes?from_id=eq.' + u.id + '&to_id=eq.' + me.id, { headers: HDR });
+          if (chk.ok) { var arr = await chk.json(); if (arr.length > 0) isMatch = true; }
+        }
+      } catch(e) {}
+      if (isMatch) {
+        var m = JSON.parse(localStorage.getItem('td_m') || '[]');
+        if (!m.some(function(x){return x.id===u.id;})) { m.push(u); localStorage.setItem('td_m', JSON.stringify(m)); }
+        document.getElementById('m-txt').innerText = 'Siz va ' + u.name + ' o‘zaro mos keldingiz!';
+        document.getElementById('m-link').href = u.tg_user ? 'tg://resolve?domain=' + u.tg_user : '#';
+        document.getElementById('modal').classList.add('active');
+        drawMatches();
+      }
     }
     setTimeout(function() { idx++; drawCard(); }, 250);
   }
@@ -153,20 +195,19 @@
   function drawMatches() {
     var m = JSON.parse(localStorage.getItem('td_m') || '[]'), b = document.getElementById('m-list');
     if (!m.length) { b.innerHTML = '<p style="color:#9ca3af;">Hozircha mosliklar yo‘q</p>'; return; }
-    b.innerHTML = m.map(function(u){ return '<div class="m-card"><div class="circle" style="background:'+(u.bg||grads[0])+'">'+u.name[0]+'</div><h4>'+u.name+', '+u.age+'</h4><div style="font-size:12px;color:#9ca3af;">'+u.district+'</div><a class="m-btn" href="'+(u.tg_user?'tg://resolve?domain='+u.tg_user:'#')+'">Yozish</a></div>'; }).join('');
+    b.innerHTML = m.map(function(u){
+      var av = u.photo ? '<img src="'+u.photo+'">' : u.name[0];
+      return '<div class="m-card"><div class="circle" style="background:'+(u.bg||grads[0])+'">'+av+'</div><h4>'+u.name+', '+u.age+'</h4><div style="font-size:12px;color:#9ca3af;">'+u.district+'</div><a class="m-btn" href="'+(u.tg_user?'tg://resolve?domain='+u.tg_user:'#')+'">Yozish</a></div>';
+    }).join('');
   }
 
   function drawProfile() {
-    document.getElementById('p-box').innerHTML = '<div class="circle" style="background:#ff2e63;width:80px;height:80px;font-size:30px;">'+me.name[0]+'</div><h2>'+me.name+', '+me.age+'</h2><p style="color:#9ca3af;margin:6px 0;">📍 '+me.district+'</p><p style="margin:10px 0;">'+me.bio+'</p><button onclick="localStorage.removeItem(\'td_me\');location.reload();" style="background:none;border:none;color:#ff4b4b;margin-top:10px;">Anketani qayta to‘ldirish</button>';
-  }
-
-  function openTab(id, el) {
-    document.querySelectorAll('.tab').forEach(function(t){t.classList.remove('active');});
-    document.querySelectorAll('.nav button').forEach(function(b){b.classList.remove('active');});
-    document.getElementById(id).classList.add('active'); el.classList.add('active');
-  }
-
-  start();
-</script>
-</body>
-</html>
+    var av = me.photo ? '<img src="'+me.photo+'">' : me.name[0];
+document.getElementById('p-box').innerHTML = ''+av+''+me.name+', '+me.age+'📍 '+me.district+''+me.bio+'Anketani qayta to‘ldirish';
+}
+function openTab(id, el) {
+document.querySelectorAll('.tab').forEach(function(t){t.classList.remove('active');});
+document.querySelectorAll('.nav button').forEach(function(b){b.classList.remove('active');});
+document.getElementById(id).classList.add('active'); el.classList.add('active');
+}
+start();
