@@ -1,23 +1,3 @@
-var h = 'https://';
-var sb = null;
-var tg = (window.Telegram && window.Telegram.WebApp) ? window.Telegram.WebApp : null;
-if (tg) tg.expand();
-
-var u = (tg && tg.initDataUnsafe && tg.initDataUnsafe.user) ? tg.initDataUnsafe.user : { id: 123456789, first_name: 'Ziyovuddin', username: '' };
-var DEF_IMG = h + 'https://pexels.com';
-
-var profiles = [], idx = 0, me = null, myLikes = [];
-
-function loadScript(src, cb) {
-  var s = document.createElement('script');
-  s.src = src;
-  s.onload = cb;
-  s.onerror = function() { alert('Skript yuklanmadi: ' + src); };
-  document.head.appendChild(s);
-}
-
-loadScript(h + 'cdn.jsdelivr.net/npm/@supabase/supabase-js@2', initApp);
-
 async function initApp() {
   try {
     sb = window.supabase.createClient(
