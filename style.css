@@ -59,6 +59,12 @@ body {
     margin: 10px 0 18px;
 }
 
+.loader {
+    color: #9e9ea7;
+    font-size: 15px;
+    text-align: center;
+}
+
 /* TANISHUV KARTALARI */
 .cards-container {
     flex: 1;
@@ -74,12 +80,22 @@ body {
     max-height: 520px;
     border-radius: 22px;
     background: linear-gradient(135deg, #ff2e63, #6a11cb);
+    background-size: cover;
+    background-position: center;
     position: relative;
     display: flex;
     flex-direction: column;
     justify-content: flex-end;
     padding: 24px;
     box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+    overflow: hidden;
+}
+
+.card-overlay {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to top, rgba(0, 0, 0, 0.85) 10%, rgba(0, 0, 0, 0.1) 60%);
+    pointer-events: none;
 }
 
 .card-letter {
@@ -93,6 +109,11 @@ body {
     user-select: none;
 }
 
+.card-info {
+    position: relative;
+    z-index: 2;
+}
+
 .card-info h3 {
     font-size: 28px;
     font-weight: 700;
@@ -101,7 +122,7 @@ body {
 
 .card-district {
     display: inline-block;
-    background: rgba(0, 0, 0, 0.35);
+    background: rgba(0, 0, 0, 0.45);
     padding: 4px 10px;
     border-radius: 12px;
     font-size: 13px;
@@ -178,10 +199,12 @@ body {
 }
 
 .avatar-circle {
-    width: 64px;
-    height: 64px;
+    width: 68px;
+    height: 68px;
     border-radius: 50%;
     background: linear-gradient(135deg, #ff2e63, #6a11cb);
+    background-size: cover;
+    background-position: center;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -225,10 +248,12 @@ body {
 }
 
 .profile-avatar-large {
-    width: 84px;
-    height: 84px;
+    width: 90px;
+    height: 90px;
     border-radius: 50%;
     background: linear-gradient(135deg, #ff2e63, #ff7eb3);
+    background-size: cover;
+    background-position: center;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -278,6 +303,21 @@ body {
 
 .profile-form.hidden, .hidden {
     display: none !important;
+}
+
+.photo-upload-label {
+    background: #22222e;
+    border: 1px dashed #45455a;
+    padding: 12px;
+    border-radius: 12px;
+    text-align: center;
+    font-size: 14px;
+    color: #d1d1d6;
+    cursor: pointer;
+}
+
+.photo-upload-label input[type="file"] {
+    display: none;
 }
 
 .profile-form input, .profile-form select, .profile-form textarea {
