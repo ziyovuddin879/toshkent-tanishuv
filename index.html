@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>TashDate - Toshkent Tanishuv</title>
     <script src="https://telegram.org"></script>
+    <script src="https://jsdelivr.net"></script>
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -16,7 +17,9 @@
     <main id="app-content">
         <!-- 1. TANISHUV SAHIFASI -->
         <section id="tab-discover" class="tab-view active">
-            <div id="cards-container" class="cards-container"></div>
+            <div id="cards-container" class="cards-container">
+                <div class="loader">Anketalar yuklanmoqda...</div>
+            </div>
             <div class="action-buttons">
                 <button id="btn-dislike" class="action-btn dislike">✕</button>
                 <button id="btn-superlike" class="action-btn superlike">★</button>
@@ -36,6 +39,10 @@
             <div id="profile-card" class="profile-card"></div>
             
             <form id="profile-form" class="profile-form hidden">
+                <label class="photo-upload-label">
+                    <span id="photo-label-text">📷 Rasm yuklash (ixtiyoriy)</span>
+                    <input type="file" id="input-photo" accept="image/*">
+                </label>
                 <input type="text" id="input-name" placeholder="Ismingiz" required>
                 <input type="number" id="input-age" placeholder="Yoshingiz" min="18" max="70" required>
                 <select id="input-district" required>
@@ -53,7 +60,7 @@
                     <option value="Yangihayot">Yangihayot</option>
                 </select>
                 <textarea id="input-bio" placeholder="O'zingiz haqingizda qisqacha..." rows="3"></textarea>
-                <button type="submit" class="btn-primary">Saqlash</button>
+                <button type="submit" id="btn-save-profile" class="btn-primary">Saqlash</button>
             </form>
         </section>
     </main>
