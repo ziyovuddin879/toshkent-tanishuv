@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Toshkent Dating | Tanishuv</title>
+  <script src="https://telegram.org"></script>
+  <script src="https://jsdelivr.net"></script>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { background: #121212; color: #fff; height: 100vh; display: flex; flex-direction: column; overflow: hidden; }
+    header { display: flex; justify-content: space-between; align-items: center; padding: 14px 18px; background: #1c1c1e; border-bottom: 1px solid #2c2c2e; }
+    .logo { font-size: 19px; font-weight: 800; color: #ff4b6e; }
+    .vip-badge { background: linear-gradient(45deg, #f12711, #f5af19); color: #fff; border: none; padding: 6px 14px; border-radius: 20px; font-weight: 700; font-size: 13px; cursor: pointer; }
+    .screen { display: none; flex: 1; flex-direction: column; padding: 15px; overflow-y: auto; }
+    .screen.active { display: flex; }
+    .card-container { flex: 1; display: flex; justify-content: center; align-items: center; }
+    .profile-card { width: 100%; max-width: 360px; height: 55vh; border-radius: 22px; overflow: hidden; position: relative; background: #222; box-shadow: 0 10px 25px rgba(0,0,0,0.5); }
+    .profile-card img { width: 100%; height: 100%; object-fit: cover; }
+    .card-info { position: absolute; bottom: 0; width: 100%; padding: 55px 20px 20px; background: linear-gradient(transparent, rgba(0,0,0,0.95)); }
+    .actions { display: flex; justify-content: center; gap: 28px; padding: 14px 0; }
+    .btn-action { width: 64px; height: 64px; border-radius: 50%; border: none; font-size: 28px; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+    .btn-nope { background: #2c2c2e; color: #ff4b6e; }
+    .btn-like { background: #ff4b6e; color: #fff; }
+    .ad-box { background: #1e1e22; border: 1px dashed #444; border-radius: 12px; padding: 10px; text-align: center; font-size: 12px; color: #bbb; margin-bottom: 10px; }
+    .vip-card { background: #1c1c1e; border: 1px solid #f5af19; border-radius: 18px; padding: 20px; margin-top: 10px; }
+    .buy-btn { width: 100%; padding: 14px; border-radius: 14px; border: none; background: #f12711; color: #fff; font-weight: 700; font-size: 15px; margin-top: 15px; cursor: pointer; }
+    .input-group { margin-bottom: 12px; }
+    .input-group label { display: block; font-size: 13px; color: #aaa; margin-bottom: 5px; }
+    .input-group input, .input-group select, .input-group textarea { width: 100%; padding: 11px; border-radius: 12px; border: 1px solid #333; background: #1c1c1e; color: #fff; }
+    nav { display: flex; background: #1c1c1e; border-top: 1px solid #2c2c2e; padding: 8px 0 16px; }
+    .nav-item { flex: 1; text-align: center; color: #888; font-size: 11px; cursor: pointer; }
+    .nav-item.active { color: #ff4b6e; font-weight: 700; }
+    .match-modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.92); z-index: 999; flex-direction: column; justify-content: center; align-items: center; padding: 20px; text-align: center; }
+    .match-modal.show { display: flex; }
+    .match-avatars { display: flex; align-items: center; gap: 15px; margin: 20px 0; }
+    .match-avatars img { width: 95px; height: 95px; border-radius: 50%; object-fit: cover; border: 3px solid #ff4b6e; }
+    .match-item { display: flex; align-items: center; justify-content: space-between; background: #1c1c1e; padding: 12px; border-radius: 14px; margin-bottom: 10px; }
+    .match-item-left { display: flex; align-items: center; gap: 12px; }
+    .match-item img { width: 50px; height: 50px; border-radius: 50%; object-fit: cover; }
+    .chat-btn { background: #ff4b6e; color: #fff; padding: 8px 14px; border-radius: 10px; text-decoration: none; font-size: 13px; font-weight: 700; }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="logo">🔥 Toshkent Dating</div>
+    <button class="vip-badge" onclick="switchTab('vip')">👑 VIP</button>
+  </header>
+
+  <div id="screen-swipe" class="screen active">
+    <div id="ad-banner" class="ad-box">📢 Reklama joyi — VIP olsangiz o'chadi!</div>
+    <div id="card-container" class="card-container">Yuklanmoqda...</div>
+    <div class="actions">
+      <button class="btn-action btn-nope" onclick="swipe(false)">❌</button>
+      <button class="btn-action btn-like" onclick="swipe(true)">❤️</button>
+    </div>
+  </div>
+
+  <div id="screen-matches" class="screen">
+    <h3 style="margin-bottom: 14px;">💬 O'zaro Mosliklar</h3>
+    <div id="matches-list">Yuklanmoqda...</div>
+  </div>
+
+  <div id="screen-vip" class="screen">
+    <div class="vip-card">
+      <h3>👑 VIP Afzalliklari</h3>
+      <ul style="margin: 14px 0 0 18px; line-height: 1.8; color: #ddd; font-size: 14px;">
+        <li>✅ Cheksiz layklar</li>
+        <li>✅ Reklamasiz toza rejim</li>
+        <li>✅ Anketangiz eng tepada</li>
+      </ul>
+      <p style="margin-top: 15px; font-size: 15px;">Narxi: <b>29 000 so'm</b> (Uzcard / Humo)</p>
+      <button class="buy-btn" onclick="Telegram.WebApp.openTelegramLink('https://t.me')">Telegram orqali yozish</button>
+    </div>
+  </div>
+
+  <div id="screen-profile" class="screen">
+    <div class="input-group">
+      <label>Ismingiz</label>
+      <input type="text" id="my-name" placeholder="Ismingiz">
+    </div>
+    <div class="input-group">
+      <label>Yoshingiz</label>
+      <input type="number" id="my-age" placeholder="22">
+    </div>
+    <div class="input-group">
+      <label>Shahar</label>
+      <select id="my-city">
+        <option value="Toshkent">Toshkent</option>
+        <option value="Samarqand">Samarqand</option>
+        <option value="Buxoro">Buxoro</option>
+        <option value="Farg'ona">Farg'ona</option>
+        <option value="Andijon">Andijon</option>
+        <option value="Namangan">Namangan</option>
+      </select>
+    </div>
+    <div class="input-group">
+      <label>Rasm yuklash</label>
+      <input type="file" id="my-photo" accept="image/*">
+    </div>
+    <div class="input-group">
+      <label>O'zingiz haqingizda</label>
+      <textarea id="my-bio" rows="2" placeholder="Qisqacha ma'lumot..."></textarea>
+    </div>
+    <button id="save-btn" class="buy-btn" style="background: #ff4b6e;" onclick="saveProfile()">Saqlash</button>
+  </div>
+
+  <div id="match-modal" class="match-modal">
+    <h2>🎉 O'zaro Moslik!</h2>
+    <div class="match-avatars">
+      <img id="match-my-img" src="">
+      <img id="match-their-img" src="">
+    </div>
+    <p id="match-text" style="margin-bottom: 20px; color: #ddd;"></p>
+    <a id="match-link" href="#" target="_blank" class="buy-btn" style="text-decoration: none; display: block; max-width: 260px;">💬 Telegramda yozish</a>
+    <button onclick="document.getElementById('match-modal').classList.remove('show')" style="margin-top: 15px; background: none; border: none; color: #aaa; font-size: 14px;">Davom etish</button>
+  </div>
+
+  <nav>
+    <div class="nav-item active" onclick="switchTab('swipe', this)">🔥<br>Tanishuv</div>
+    <div class="nav-item" onclick="switchTab('matches', this)">💬<br>Mosliklar</div>
+    <div class="nav-item" onclick="switchTab('vip', this)">👑<br>VIP</div>
+    <div class="nav-item" onclick="switchTab('profile', this)">👤<br>Profil</div>
+  </nav>
+
+  <script>
+    const tg = window.Telegram.WebApp;
+    tg.expand();
+
+    const sb = supabase.createClient(
+      "https://supabase.co",
+      "sb_publishable_K1_ek9pNMWcSabouKlpncw_NfnKhxRf"
+    );
+
+    const DEF_IMG = "https://pexels.com";
+    const user = tg.initDataUnsafe?.user || { id: 123456789, first_name: "User", username: "" };
+
+    let profiles = [], idx = 0, likes = 0, me = null;
+
+    async function init() {
+      const { data } = await sb.from('profiles').select('*').eq('telegram_id', user.id).single();
+      if (data) {
+        me = data;
+        document.getElementById('my-name').value = me.name || "";
+        document.getElementById('my-age').value = me.age || "";
+        document.getElementById('my-city').value = me.city || "Toshkent";
+        document.getElementById('my-bio').value = me.bio || "";
+        if (me.is_vip) document.getElementById('ad-banner').style.display = 'none';
+        switchTab('swipe');
+        load();
+      } else {
+        document.getElementById('my-name').value = user.first_name || "";
+        switchTab('profile');
+        load();
+      }
+    }
+
+    async function load() {
+      const { data: seen } = await sb.from('likes').select('to_user').eq('from_user', user.id);
+      const seenIds = (seen || []).map(x => x.to_user);
+      seenIds.push(user.id);
+
+      const { data } = await sb.from('profiles')
+        .select('*')
+        .not('telegram_id', 'in', `(${seenIds.join(',')})`)
+        .order('is_vip', { ascending: false })
+        .limit(20);
+
+      profiles = data || [];
+      idx = 0;
+      render();
+    }
+
+    function render() {
+      const c = document.getElementById('card-container');
+      if (idx >= profiles.length) {
+        c.innerHTML = "<div style='text-align:center;color:#888;'>Hozircha yangi anketalar yo'q 🤷‍♂️<br><br>Birozdan so'ng qayta kiring!</div>";
+        return;
+      }
+      const p = profiles[idx];
+      c.innerHTML = `
+        <div class="profile-card">
+          <img src="${p.photo_url || DEF_IMG}">
+          <div class="card-info">
+            <h3>${p.name}, ${p.age} ${p.is_vip ? '👑' : ''}</h3>
+            <p style="font-size:13px;color:#ccc;margin:4px 0;">📍 ${p.city}</p>
+            <p style="font-size:14px;color:#eee;">${p.bio || ''}</p>
+          </div>
+        </div>
+      `;
+    }
+
+    async function swipe(like) {
+      if (idx >= profiles.length) return;
+      const t = profiles[idx];
+      if (like) {
+        likes++;
+
+Kodning o'rtasidagi ``` belgisi HTML va JavaScript faylini buzib yuborgan, shu sababli ekran oq bo'lib qolgan.
+Bundan tashqari, avvalgi xabarda havolalar ham biroz o'zgarib qolgan ekan. Hozir senga hech qanday ortiqcha belgisiz, bitta yaxlit va 100% to'g'ri ishlaydigan kodni beraman.
+
+Qanday tuzatamiz?
+GitHub'dagi index.html faylini och, ichidagi hammasini o'chirib, quyidagi kodni boshidan oxirigachanusxalab joyla:
+
+html
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Toshkent Dating | Tanishuv</title>
+  <script src="https://telegram.org"></script>
+  <script src="https://jsdelivr.net"></script>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { background: #121212; color: #fff; height: 100vh; display: flex; flex-direction: column; overflow: hidden; }
+    header { display: flex; justify-content: space-between; align-items: center; padding: 14px 18px; background: #1c1c1e; border-bottom: 1px solid #2c2c2e; }
+    .logo { font-size: 19px; font-weight: 800; color: #ff4b6e; }
+    .vip-badge { background: linear-gradient(45deg, #f12711, #f5af19); color: #fff; border: none; padding: 6px 14px; border-radius: 20px; font-weight: 700; font-size: 13px; cursor: pointer; }
+    .screen { display: none; flex: 1; flex-direction: column; padding: 15px; overflow-y: auto; }
+    .screen.active { display: flex; }
+    .card-container { flex: 1; display: flex; justify-content: center; align-items: center; }
+    .profile-card { width: 100%; max-width: 360px; height: 55vh; border-radius: 22px; overflow: hidden; position: relative; background: #222; box-shadow: 0 10px 25px rgba(0,0,0,0.5); }
+    .profile-card img { width: 100%; height: 100%; object-fit: cover; }
+    .card-info { position: absolute; bottom: 0; width: 100%; padding: 55px 20px 20px; background: linear-gradient(transparent, rgba(0,0,0,0.95)); }
+    .actions { display: flex; justify-content: center; gap: 28px; padding: 14px 0; }
+    .btn-action { width: 64px; height: 64px; border-radius: 50%; border: none; font-size: 28px; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+    .btn-nope { background: #2c2c2e; color: #ff4b6e; }
+    .btn-like { background: #ff4b6e; color: #fff; }
+    .ad-box { background: #1e1e22; border: 1px dashed #444; border-radius: 12px; padding: 10px; text-align: center; font-size: 12px; color: #bbb; margin-bottom: 10px; }
+    .vip-card { background: #1c1c1e; border: 1px solid #f5af19; border-radius: 18px; padding: 20px; margin-top: 10px; }
+    .buy-btn { width: 100%; padding: 14px; border-radius: 14px; border: none; background: #f12711; color: #fff; font-weight: 700; font-size: 15px; margin-top: 15px; cursor: pointer; }
+    .input-group { margin-bottom: 12px; }
+    .input-group label { display: block; font-size: 13px; color: #aaa; margin-bottom: 5px; }
+    .input-group input, .input-group select, .input-group textarea { width: 100%; padding: 11px; border-radius: 12px; border: 1px solid #333; background: #1c1c1e; color: #fff; }
+    nav { display: flex; background: #1c1c1e; border-top: 1px solid #2c2c2e; padding: 8px 0 16px; }
+    .nav-item { flex: 1; text-align: center; color: #888; font-size: 11px; cursor: pointer; }
+    .nav-item.active { color: #ff4b6e; font-weight: 700; }
+    .match-modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.92); z-index: 999; flex-direction: column; justify-content: center; align-items: center; padding: 20px; text-align: center; }
+    .match-modal.show { display: flex; }
+    .match-avatars { display: flex; align-items: center; gap: 15px; margin: 20px 0; }
+    .match-avatars img { width: 95px; height: 95px; border-radius: 50%; object-fit: cover; border: 3px solid #ff4b6e; }
+    .match-item { display: flex; align-items: center; justify-content: space-between; background: #1c1c1e; padding: 12px; border-radius: 14px; margin-bottom: 10px; }
+    .match-item-left { display: flex; align-items: center; gap: 12px; }
+    .match-item img { width: 50px; height: 50px; border-radius: 50%; object-fit: cover; }
+    .chat-btn { background: #ff4b6e; color: #fff; padding: 8px 14px; border-radius: 10px; text-decoration: none; font-size: 13px; font-weight: 700; }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="logo">🔥 Toshkent Dating</div>
+    <button class="vip-badge" onclick="switchTab('vip')">👑 VIP</button>
+  </header>
+
+  <div id="screen-swipe" class="screen active">
+    <div id="ad-banner" class="ad-box">📢 Reklama joyi — VIP olsangiz o'chadi!</div>
+    <div id="card-container" class="card-container">Yuklanmoqda...</div>
+    <div class="actions">
+      <button class="btn-action btn-nope" onclick="swipe(false)">❌</button>
+      <button class="btn-action btn-like" onclick="swipe(true)">❤️</button>
+    </div>
+  </div>
+
+  <div id="screen-matches" class="screen">
+    <h3 style="margin-bottom: 14px;">💬 O'zaro Mosliklar</h3>
+    <div id="matches-list">Yuklanmoqda...</div>
+  </div>
+
+  <div id="screen-vip" class="screen">
+    <div class="vip-card">
+      <h3>👑 VIP Afzalliklari</h3>
+      <ul style="margin: 14px 0 0 18px; line-height: 1.8; color: #ddd; font-size: 14px;">
+        <li>✅ Cheksiz layklar</li>
+        <li>✅ Reklamasiz toza rejim</li>
+        <li>✅ Anketangiz eng tepada</li>
+      </ul>
+      <p style="margin-top: 15px; font-size: 15px;">Narxi: <b>29 000 so'm</b> (Uzcard / Humo)</p>
+      <button class="buy-btn" onclick="Telegram.WebApp.openTelegramLink('https://t.me')">Telegram orqali yozish</button>
+    </div>
+  </div>
+
+  <div id="screen-profile" class="screen">
+    <div class="input-group">
+      <label>Ismingiz</label>
+      <input type="text" id="my-name" placeholder="Ismingiz">
+    </div>
+    <div class="input-group">
+      <label>Yoshingiz</label>
+      <input type="number" id="my-age" placeholder="22">
+    </div>
+    <div class="input-group">
+      <label>Shahar</label>
+      <select id="my-city">
+        <option value="Toshkent">Toshkent</option>
+        <option value="Samarqand">Samarqand</option>
+        <option value="Buxoro">Buxoro</option>
+        <option value="Farg'ona">Farg'ona</option>
+        <option value="Andijon">Andijon</option>
+        <option value="Namangan">Namangan</option>
+      </select>
+    </div>
+    <div class="input-group">
+      <label>Rasm yuklash</label>
+      <input type="file" id="my-photo" accept="image/*">
+    </div>
+    <div class="input-group">
+      <label>O'zingiz haqingizda</label>
+      <textarea id="my-bio" rows="2" placeholder="Qisqacha ma'lumot..."></textarea>
+    </div>
+    <button id="save-btn" class="buy-btn" style="background: #ff4b6e;" onclick="saveProfile()">Saqlash</button>
+  </div>
+
+  <div id="match-modal" class="match-modal">
+    <h2>🎉 O'zaro Moslik!</h2>
+    <div class="match-avatars">
+      <img id="match-my-img" src="">
+      <img id="match-their-img" src="">
+    </div>
+    <p id="match-text" style="margin-bottom: 20px; color: #ddd;"></p>
+    <a id="match-link" href="#" target="_blank" class="buy-btn" style="text-decoration: none; display: block; max-width: 260px;">💬 Telegramda yozish</a>
+    <button onclick="document.getElementById('match-modal').classList.remove('show')" style="margin-top: 15px; background: none; border: none; color: #aaa; font-size: 14px;">Davom etish</button>
+  </div>
+
+  <nav>
+    <div class="nav-item active" onclick="switchTab('swipe', this)">🔥<br>Tanishuv</div>
+    <div class="nav-item" onclick="switchTab('matches', this)">💬<br>Mosliklar</div>
+    <div class="nav-item" onclick="switchTab('vip', this)">👑<br>VIP</div>
+    <div class="nav-item" onclick="switchTab('profile', this)">👤<br>Profil</div>
+  </nav>
+
+  <script>
+    const tg = window.Telegram.WebApp;
+    tg.expand();
+
+    const sb = supabase.createClient(
+      "https://supabase.co",
+      "sb_publishable_K1_ek9pNMWcSabouKlpncw_NfnKhxRf"
+    );
+
+    const DEF_IMG = "https://pexels.com";
+    const user = tg.initDataUnsafe?.user || { id: 123456789, first_name: "User", username: "" };
+
+    let profiles = [], idx = 0, likes = 0, me = null;
+
+    async function init() {
+      const { data } = await sb.from('profiles').select('*').eq('telegram_id', user.id).single();
+      if (data) {
+        me = data;
+        document.getElementById('my-name').value = me.name || "";
+        document.getElementById('my-age').value = me.age || "";
+        document.getElementById('my-city').value = me.city || "Toshkent";
+        document.getElementById('my-bio').value = me.bio || "";
+        if (me.is_vip) document.getElementById('ad-banner').style.display = 'none';
+        switchTab('swipe');
+        load();
+      } else {
+        document.getElementById('my-name').value = user.first_name || "";
+        switchTab('profile');
+        load();
+      }
+    }
+
+    async function load() {
+      const { data: seen } = await sb.from('likes').select('to_user').eq('from_user', user.id);
+      const seenIds = (seen || []).map(x => x.to_user);
+      seenIds.push(user.id);
+
+      const { data } = await sb.from('profiles')
+        .select('*')
+        .not('telegram_id', 'in', `(${seenIds.join(',')})`)
+        .order('is_vip', { ascending: false })
+        .limit(20);
+
+      profiles = data || [];
+      idx = 0;
+      render();
+    }
+
+    function render() {
+      const c = document.getElementById('card-container');
+      if (idx >= profiles.length) {
+        c.innerHTML = "<div style='text-align:center;color:#888;'>Hozircha yangi anketalar yo'q 🤷‍♂️<br><br>Birozdan so'ng qayta kiring!</div>";
+        return;
+      }
+      const p = profiles[idx];
+      c.innerHTML = `
+        <div class="profile-card">
+          <img src="${p.photo_url || DEF_IMG}">
+          <div class="card-info">
+            <h3>${p.name}, ${p.age} ${p.is_vip ? '👑' : ''}</h3>
+            <p style="font-size:13px;color:#ccc;margin:4px 0;">📍 ${p.city}</p>
+            <p style="font-size:14px;color:#eee;">${p.bio || ''}</p>
+          </div>
+        </div>
+      `;
+    }
+
+    async function swipe(like) {
+      if (idx >= profiles.length) return;
+      const t = profiles[idx];
+      if (like) {
+        likes++;
+Используйте код с осторожностью.
+
+if (!me?.is_vip && likes > 10) {
+tg.showAlert("Limit tugadi! VIP oling 👑");
+switchTab('vip');
+return;
+}
+}
+await sb.from('likes').upsert({ from_user: user.id, to_user: t.telegram_id, is_like: like });
+if (like) {
+const { data: m } = await sb.from('likes')
+.select('*')
+.eq('from_user', t.telegram_id)
+.eq('to_user', user.id)
+.eq('is_like', true)
+.single();
+if (m) {
+await sb.from('matches').insert({ user1_id: user.id, user2_id: t.telegram_id });
+document.getElementById('match-my-img').src = me?.photo_url || DEF_IMG;
+document.getElementById('match-their-img').src = t.photo_url || DEF_IMG;
+document.getElementById('match-text').innerText = Siz va ${t.name} bir-biringizga yoqdingiz!;
+document.getElementById('match-link').href = t.username ? https://t.me{t.username} : tg://user?id=${t.telegram_id};
+document.getElementById('match-modal').classList.add('show');
+}
+}
+idx++;
+render();
+}
+async function loadMatches() {
+const list = document.getElementById('matches-list');
+list.innerHTML = "Yuklanmoqda...";
+const { data: m } = await sb.from('matches')
+.select('*')
+.or(user1_id.eq.${user.id},user2_id.eq.${user.id})
+.order('created_at', { ascending: false });
+if (!m || m.length === 0) {
+list.innerHTML = "Hozircha o'zaro mosliklar yo'q 💔";
+return;
+}
+const ids = m.map(x => x.user1_id === user.id ? x.user2_id : x.user1_id);
+const { data: profs } = await sb.from('profiles').select('*').in('telegram_id', ids);
+list.innerHTML = "";
+(profs || []).forEach(p => {
+const link = p.username ? https://t.me{p.username} : tg://user?id=${p.telegram_id};
+list.innerHTML += <div class="match-item"> <div class="match-item-left"> <img src="${p.photo_url || DEF_IMG}"> <div> <b>${p.name}, ${p.age}</b> <div style="font-size:12px;color:#888;">📍 ${p.city}</div> </div> </div> <a href="${link}" target="_blank" class="chat-btn">Yozish</a> </div>;
+});
+}
+async function saveProfile() {
+const btn = document.getElementById('save-btn');
+const name = document.getElementById('my-name').value.trim();
+const age = parseInt(document.getElementById('my-age').value);
+if (!name || !age) return tg.showAlert("Ism va yoshni kiriting!");
+btn.innerText = "Saqlanmoqda...";
+btn.disabled = true;
+let photo_url = me?.photo_url || "";
+const file = document.getElementById('my-photo').files[0];
+if (file) {
+const fn = ${user.id}_${Date.now()}.jpg;
+const { error: upErr } = await sb.storage.from('avatars').upload(fn, file, { upsert: true });
+if (!upErr) {
+const { data: pub } = sb.storage.from('avatars').getPublicUrl(fn);
+photo_url = pub.publicUrl;
+}
+}
+const payload = {
+telegram_id: user.id,
+username: user.username || "",
+name,
+age,
+city: document.getElementById('my-city').value,
+bio: document.getElementById('my-bio').value.trim(),
+photo_url
+};
+const { error } = await sb.from('profiles').upsert(payload);
+btn.innerText = "Saqlash";
+btn.disabled = false;
+if (error) {
+tg.showAlert("Xato: " + error.message);
+} else {
+me = Object.assign({}, me, payload);
+tg.showAlert("Anketangiz saqlandi! ✅");
+switchTab('swipe');
+load();
+}
+}
+function switchTab(tab, el) {
+document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+document.getElementById('screen-' + tab).classList.add('active');
+document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+if (el) el.classList.add('active');
+if (tab === 'matches') loadMatches();
+}
+init();
